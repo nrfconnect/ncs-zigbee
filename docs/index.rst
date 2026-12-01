@@ -35,3 +35,4 @@ In combination with the |NCS|, the |addon| allows for development of low-power c
    software-maturity
    compatibility_matrix
    release-notes
+   known_issues
