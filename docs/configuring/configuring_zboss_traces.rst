@@ -32,7 +32,13 @@ To collect and view the log files, you will need the following:
 
 * Correct COM port.
 
-   * For traces using the UART, the J-Link COM port is used. The development kit is assigned to a COM port (Windows) or a ttyACM device (Linux), which is visible in the system's Device Manager.
+   * When using the UART trace snippet (:ref:`ug_zigbee_configuring_zboss_traces_snippets`), the port assignment depends on the DK.
+     On nRF54L Series DKs, application and Zephyr logs stay on the default J-Link virtual COM port (``ttyACM`` on Linux) and binary traces use the second J-Link virtual COM port at 1 Mbaud.
+     On the nRF52840 DK, nRF52833 DK, and nRF5340 DK, binary traces take over the J-Link virtual COM port at 1 Mbaud and the console moves to other pins (see the pin table).
+   * For the USB trace snippets, connect the kit's USB device port and open the trace virtual COM port assigned by the host.
+
+The following sections describe manual Kconfig and Devicetree setup.
+For a quicker path, see :ref:`ug_zigbee_configuring_zboss_traces_snippets`.
 
 .. rst-class:: numbered-step
 
@@ -90,7 +96,9 @@ Trace logs using UART (default)
 ===============================
 
 When the ``CONFIG_ZBOSS_TRACE_BINARY_LOGGING`` Kconfig option is selected, trace logs are printed using the UART by default.
-To configure trace logs using the UART, complete the following steps:
+Alternatively, use the ``zboss_traces_uart`` snippet (:ref:`ug_zigbee_configuring_zboss_traces_snippets`).
+
+To configure trace logs using the UART manually, complete the following steps:
 
 1. Set the ``CONFIG_ZBOSS_TRACE_UART_LOGGING`` Kconfig option.
 
@@ -215,7 +223,8 @@ For information on configuring USB trace logs in this scenario, see the :ref:`Zi
 
    Refer to the :ref:`Zigbee NCP <zigbee_ncp_sample>` documentation page for an example in which one virtual COM port instance is already configured, and an additional instance must be created.
 
-To configure trace logs using native USB, complete the following steps:
+To configure trace logs using native USB manually, complete the following steps.
+Alternatively, use the ``zboss_traces_usb`` or ``zboss_traces_usb_composite`` snippet when USB is already used by the application (:ref:`ug_zigbee_configuring_zboss_traces_snippets`).
 
 1. Set the Kconfig option ``CONFIG_ZBOSS_TRACE_USB_CDC_LOGGING``.
    This also enables the necessary USB Kconfig options.
@@ -241,3 +250,58 @@ To configure trace logs using native USB, complete the following steps:
       chosen {
           ncs,zboss-trace-uart = &cdc_acm_uart0;
       };
+
+.. _ug_zigbee_configuring_zboss_traces_snippets:
+
+ZBOSS trace snippets
+********************
+
+The |addon| provides snippets that apply the manual settings described in the previous sections: trace-capable ZBOSS libraries, a typical trace mask and log level for support cases, and the trace output backend for each board.
+Apply a snippet when building any Zigbee application or sample, for example:
+
+.. code-block:: console
+
+   west build -p always -b nrf54lm20dk/nrf54lm20a/cpuapp samples/light_bulb -S zboss_traces_uart
+
+The following snippets are available:
+
+``zboss_traces_uart``
+   Binary traces over UART at 1 Mbaud using a board overlay in the snippet.
+   On nRF54L Series DKs, the overlay enables the UART wired to the second J-Link virtual COM port for traces and leaves the console on its default port.
+   On the nRF52840 DK, nRF52833 DK, and nRF5340 DK, the overlay moves the trace UART to the J-Link virtual COM port pins and remaps the console to the pins listed below.
+   On the nRF5340 DK, the console pins are routed to the second J-Link virtual COM port; on the nRF52840 DK and nRF52833 DK, connect a USB–UART adapter to the console pins to read application logs.
+   Not supported on native USB-only dongles without a separate trace UART.
+
+.. include:: /includes/zboss_traces_uart_pin_table.txt
+
+The RTS and CTS pins are assigned to the UART, but hardware flow control is not enabled.
+To enable it, add the ``hw-flow-control;`` property to the UART node in your own overlay.
+
+``zboss_traces_usb``
+   Binary traces on a dedicated USB CDC ACM virtual COM port on SoCs with a USB device controller (nRF52840, nRF52833, nRF5340, and nRF54LM20).
+   Application and Zephyr logs can still be read from the J-Link COM port.
+   Connect a USB cable to the kit's USB device port and open the trace virtual COM port in your terminal emulator.
+   Not supported on the nRF54L Series (no USB peripheral).
+
+``zboss_traces_usb_composite``
+   Binary traces on a second USB CDC ACM instance while the application keeps an existing CDC port (for example the :ref:`Zigbee NCP <zigbee_ncp_sample>` sample built with ``-DFILE_SUFFIX=usb`` or ``-DFILE_SUFFIX=dongle``).
+   Use the first virtual COM port for the application and the second for trace collection.
+   The snippet binds the trace CDC to ``zephyr,uart-mcumgr`` so the USB device stack registers it when ``CONFIG_CDC_ACM_SERIAL_MULTIPLE_INSTANCES`` is enabled (MCUmgr is not required).
+   Open the second virtual COM port at 115200 baud in your terminal emulator (assert DTR) to receive binary traces.
+
+.. note::
+   Trace snippets switch to non-certifiable ZBOSS libraries and are for debugging only.
+   Do not use them in production firmware.
+
+Overriding the default trace mask
+=================================
+
+Each trace snippet sets ``CONFIG_ZBOSS_TRACE_MASK`` to ``0x00000C48``, a mask commonly used for support cases.
+You can keep the snippet (trace libraries, log level, and output backend) and override only the mask, or other Kconfig options, from the build command line.
+CMake Kconfig arguments are merged after snippet ``.conf`` files, so a later assignment wins.
+
+.. code-block:: console
+
+   west build -p always -b nrf52840dk/nrf52840 samples/template -S zboss_traces_usb -- -DCONFIG_ZBOSS_TRACE_MASK=0x00001000
+
+Use the same ``-DCONFIG_ZBOSS_TRACE_MASK=<hex>`` form with ``zboss_traces_uart`` or ``zboss_traces_usb_composite``, including when you pass other CMake options after ``--`` (for example ``-DFILE_SUFFIX=usb``).

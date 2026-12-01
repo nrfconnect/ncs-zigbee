@@ -14,6 +14,7 @@ Known issues for each release are listed on the `known issues page on the main b
 .. toctree::
    :maxdepth: 1
 
+   release_notes/release_notes_next.rst
    release_notes/release_notes_v200.rst
    release_notes/release_notes_v141.rst
    release_notes/release_notes_v140.rst

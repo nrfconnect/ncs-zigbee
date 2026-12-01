@@ -1,0 +1,34 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+name: zboss_traces_uart
+append:
+  EXTRA_CONF_FILE: zboss_traces_uart.conf
+boards:
+  nrf52840dk/nrf52840:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: boards/nrf52840dk_nrf52840.overlay
+  nrf52833dk/nrf52833:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: boards/nrf52833dk_nrf52833.overlay
+  nrf5340dk/nrf5340/cpuapp:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: boards/nrf5340dk_nrf5340_cpuapp.overlay
+  nrf54l15dk/nrf54l15/cpuapp:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: boards/nrf54l15dk_nrf54l15_cpuapp.overlay
+  nrf54l15dk/nrf54l10/cpuapp:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: boards/nrf54l15dk_nrf54l15_cpuapp.overlay
+  nrf54l15dk/nrf54l05/cpuapp:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: boards/nrf54l15dk_nrf54l15_cpuapp.overlay
+  nrf54lc10dk/nrf54lc10a/cpuapp:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: boards/nrf54lc10dk_nrf54lc10a_cpuapp.overlay
+  /nrf54lm20dk/nrf54lm20[ab]/cpuapp/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: boards/nrf54lm20dk_cpuapp.overlay

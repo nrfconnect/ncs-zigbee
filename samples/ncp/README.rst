@@ -171,8 +171,9 @@ And, in the overlay file like this:
    };
 
 Alternatively, you can configure :ref:`Zigbee stack logs <zigbee_ug_logging_stack_logs>` to be printed in binary format using an additional CDC ACM device (a second virtual COM port) on the same nRF USB.
+Add the ``zboss_traces_usb_composite`` snippet when building (see :ref:`ug_zigbee_configuring_zboss_traces_snippets`), or complete the manual steps below.
 The primary NCP CDC ACM interface is already initialized at boot from :file:`prj_usb.conf` or :file:`prj_dongle.conf`.
-To add a second instance for trace logs, complete the following steps:
+To add a second instance for trace logs manually, complete the following steps:
 
 1. Set the following Kconfig options:
 

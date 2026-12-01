@@ -1,0 +1,16 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/ {
+	chosen {
+		ncs,zboss-trace-uart = &uart20;
+	};
+};
+
+&uart20 {
+	status = "okay";
+	current-speed = <1000000>;
+};
