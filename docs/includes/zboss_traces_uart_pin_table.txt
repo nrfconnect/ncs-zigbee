@@ -1,0 +1,128 @@
+.. rubric:: GPIO assignment per DK
+
+.. raw:: html
+
+   <style>
+      table.zboss-traces-uart-pins th,
+      table.zboss-traces-uart-pins td {
+         text-align: center !important;
+      }
+      table.zboss-traces-uart-pins thead tr:first-child th:first-child,
+      table.zboss-traces-uart-pins tbody td:first-child {
+         text-align: left !important;
+      }
+   </style>
+   <table class="docutils align-default zboss-traces-uart-pins">
+      <thead>
+         <tr>
+            <th rowspan="2">Board target</th>
+            <th colspan="5">Console @ 115200 baud</th>
+            <th colspan="5">Trace @ 1 Mbaud</th>
+         </tr>
+         <tr>
+            <th>UART</th>
+            <th>RX</th>
+            <th>TX</th>
+            <th>RTS</th>
+            <th>CTS</th>
+            <th>UART</th>
+            <th>RX</th>
+            <th>TX</th>
+            <th>RTS</th>
+            <th>CTS</th>
+         </tr>
+      </thead>
+      <tbody>
+         <tr>
+            <td><code>nrf52833dk/nrf52833</code></td>
+            <td>uart0</td>
+            <td>P1.01</td>
+            <td>P1.02</td>
+            <td>—</td>
+            <td>—</td>
+            <td>uart1</td>
+            <td>P0.08</td>
+            <td>P0.06</td>
+            <td>P0.05</td>
+            <td>P0.07</td>
+         </tr>
+         <tr>
+            <td><code>nrf52840dk/nrf52840</code></td>
+            <td>uart0</td>
+            <td>P1.01</td>
+            <td>P1.02</td>
+            <td>—</td>
+            <td>—</td>
+            <td>uart1</td>
+            <td>P0.08</td>
+            <td>P0.06</td>
+            <td>P0.05</td>
+            <td>P0.07</td>
+         </tr>
+         <tr>
+            <td><code>nrf5340dk/nrf5340/cpuapp</code></td>
+            <td>uart0</td>
+            <td>P1.00</td>
+            <td>P1.01</td>
+            <td>—</td>
+            <td>—</td>
+            <td>uart1</td>
+            <td>P0.22</td>
+            <td>P0.20</td>
+            <td>P0.19</td>
+            <td>P0.21</td>
+         </tr>
+         <tr>
+            <td><code>nrf54l15dk/*/cpuapp</code></td>
+            <td>uart20</td>
+            <td>P1.05</td>
+            <td>P1.04</td>
+            <td>P1.06</td>
+            <td>P1.07</td>
+            <td>uart30</td>
+            <td>P0.01</td>
+            <td>P0.00</td>
+            <td>P0.02</td>
+            <td>P0.03</td>
+         </tr>
+         <tr>
+            <td><code>nrf54lc10dk/nrf54lc10a/cpuapp</code></td>
+            <td>uart30</td>
+            <td>P0.01</td>
+            <td>P0.00</td>
+            <td>P0.02</td>
+            <td>P0.03</td>
+            <td>uart20</td>
+            <td>P1.05</td>
+            <td>P1.04</td>
+            <td>P1.06</td>
+            <td>P1.07</td>
+         </tr>
+         <tr>
+            <td><code>nrf54lm20dk/nrf54lm20a/cpuapp</code></td>
+            <td>uart20</td>
+            <td>P1.17</td>
+            <td>P1.16</td>
+            <td>P1.18</td>
+            <td>P1.19</td>
+            <td>uart30</td>
+            <td>P0.07</td>
+            <td>P0.06</td>
+            <td>P0.08</td>
+            <td>P0.09</td>
+         </tr>
+         <tr>
+            <td><code>nrf54lm20dk/nrf54lm20b/cpuapp</code></td>
+            <td>uart20</td>
+            <td>P1.17</td>
+            <td>P1.16</td>
+            <td>P1.18</td>
+            <td>P1.19</td>
+            <td>uart30</td>
+            <td>P0.07</td>
+            <td>P0.06</td>
+            <td>P0.08</td>
+            <td>P0.09</td>
+         </tr>
+      </tbody>
+   </table>
