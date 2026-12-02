@@ -15,6 +15,7 @@ Known issues for each release are listed on the `known issues page on the main b
    :maxdepth: 1
 
    release_notes/release_notes_v200.rst
+   release_notes/release_notes_v141.rst
    release_notes/release_notes_v140.rst
    release_notes/release_notes_v130.rst
    release_notes/release_notes_v121.rst
