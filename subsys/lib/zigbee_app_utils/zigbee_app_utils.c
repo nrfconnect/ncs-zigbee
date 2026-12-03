@@ -99,13 +99,35 @@ static void network_steering_timeout(zb_cb_param_t param);
 static void tc_rejoin_timeout(zb_cb_param_t param);
 static void start_tc_rejoin(zb_cb_param_t param);
 static void rejoin_attempt_finished(void);
+#if defined(CONFIG_ZIGBEE_TOUCHLINK_TARGET)
+static bool zigbee_touchlink_target_owns_commissioning(void);
+#else
+static inline bool zigbee_touchlink_target_owns_commissioning(void)
+{
+	return false;
+}
+#endif
 #if defined ZB_COORDINATOR_ROLE
 static void change_panid(zb_cb_param_t param);
+#endif
+#if defined(CONFIG_ZIGBEE_TOUCHLINK_TARGET) || defined(CONFIG_ZIGBEE_TOUCHLINK_INITIATOR)
+static zb_uint32_t zigbee_tl_saved_secondary_mask;
 #endif
 
 static void skip_startup_continue(zb_cb_param_t param)
 {
 	ZVUNUSED(param);
+
+#if defined(CONFIG_ZIGBEE_TOUCHLINK_TARGET) || defined(CONFIG_ZIGBEE_TOUCHLINK_INITIATOR)
+	/* Skip the secondary steering scan so that a factory-new device does not delay
+	 * opening the Touchlink target window. Restored once the device is on a network.
+	 */
+	if ((zb_get_network_role() != ZB_NWK_DEVICE_TYPE_COORDINATOR) && zb_bdb_is_factory_new()) {
+		zigbee_tl_saved_secondary_mask = zigbee_bdb_get_secondary_channel_mask();
+		zigbee_bdb_set_secondary_channel_mask(0U);
+	}
+#endif
+
 	/* Z5: continue autostart so BDB runs init -> formation internally
 	 * (see steering_finish -> formation in zdo_commissioning_bdb.c).
 	 * Do not use STEERING_ONLY here: it skips formation and leaves the
@@ -283,6 +305,14 @@ zb_ret_t zigbee_default_signal_handler(zb_cb_param_t param)
 	zb_ret_t ret_code = RET_OK;
 	zb_bool_t comm_status = ZB_TRUE;
 
+#if defined(CONFIG_ZIGBEE_TOUCHLINK_TARGET) || defined(CONFIG_ZIGBEE_TOUCHLINK_INITIATOR)
+	/* The secondary channel set is also used for rejoin recovery. */
+	if (ZB_JOINED() && (zigbee_tl_saved_secondary_mask != 0U)) {
+		zigbee_bdb_set_secondary_channel_mask(zigbee_tl_saved_secondary_mask);
+		zigbee_tl_saved_secondary_mask = 0U;
+	}
+#endif
+
 	switch (sig) {
 	case ZB_ZDO_SIGNAL_PRODUCTION_CONFIG_READY:
 		/* At this point Zigbee stack attempted to load production
@@ -343,6 +373,11 @@ zb_ret_t zigbee_default_signal_handler(zb_cb_param_t param)
 		 *    (see BDB specification section 8.4).
 		 */
 		LOG_INF("Device started for the first time");
+
+		/* A network steering attempt started while the device is not
+		 * on a network, is reported with this signal instead of
+		 * ZB_BDB_SIGNAL_STEERING.
+		 */
 		if (status == RET_OK) {
 			if (role != ZB_NWK_DEVICE_TYPE_COORDINATOR) {
 				LOG_INF("Start network steering");
@@ -355,6 +390,16 @@ zb_ret_t zigbee_default_signal_handler(zb_cb_param_t param)
 				comm_status = bdb_start_commissioning_tracked(
 					ZB_BDB_NETWORK_STEERING);
 			}
+		} else if (status == RET_INTERRUPTED) {
+			rejoin_attempt_finished();
+			zigbee_network_join_commissioning_set_active(false);
+			LOG_INF("Network steering was cancelled (status: %d)", status);
+		} else if (role != ZB_NWK_DEVICE_TYPE_COORDINATOR) {
+			rejoin_attempt_finished();
+			zigbee_network_join_commissioning_set_active(false);
+			LOG_INF("Network steering was not successful (status: %d)",
+				status);
+			start_network_rejoin(true);
 		} else {
 			LOG_ERR("Failed to initialize Zigbee stack (status: %d)",
 				status);
@@ -919,7 +964,8 @@ static void rejoin_the_network(zb_cb_param_t param)
 #else
 			LOG_INF("Network rejoin procedure stopped.");
 #endif
-		} else if (!is_rejoin_in_progress) {
+		} else if (!is_rejoin_in_progress &&
+			   !zigbee_touchlink_target_owns_commissioning()) {
 			/* Calculate new timeout */
 			zb_time_t timeout_s;
 			zb_ret_t zb_err_code;
@@ -1274,9 +1320,9 @@ zb_uint32_t zigbee_bdb_get_secondary_channel_mask(void)
 	return zb_channel_page_list_get_2_4GHz_mask(channel_list);
 }
 
-#if defined(CONFIG_ZIGBEE_TOUCHLINK_INITIATOR)
+#if defined(CONFIG_ZIGBEE_TOUCHLINK_INITIATOR) || defined(CONFIG_ZIGBEE_TOUCHLINK_TARGET)
 
-zb_uint32_t zigbee_touchlink_initiator_zll_primary_channel_mask(void)
+static zb_uint32_t zll_primary_channel_mask(void)
 {
 	static const zb_uint8_t channels[] = ZB_ZLL_PRIMARY_CHANNELS;
 	zb_uint32_t mask = 0U;
@@ -1287,18 +1333,34 @@ zb_uint32_t zigbee_touchlink_initiator_zll_primary_channel_mask(void)
 	return mask;
 }
 
+static zb_uint32_t configured_channel_mask(void)
+{
+#if defined(CONFIG_ZIGBEE_CHANNEL_SELECTION_MODE_SINGLE)
+	return (zb_uint32_t)1U << CONFIG_ZIGBEE_CHANNEL;
+#else
+	return (zb_uint32_t)CONFIG_ZIGBEE_CHANNEL_MASK;
+#endif
+}
+
+#endif /* CONFIG_ZIGBEE_TOUCHLINK_INITIATOR || CONFIG_ZIGBEE_TOUCHLINK_TARGET */
+
+#if defined(CONFIG_ZIGBEE_TOUCHLINK_INITIATOR)
+
+zb_uint32_t zigbee_touchlink_initiator_zll_primary_channel_mask(void)
+{
+	return zll_primary_channel_mask();
+}
+
 void zigbee_touchlink_initiator_prepare_scan_channels(void)
 {
-	zb_uint32_t mask = zigbee_touchlink_initiator_zll_primary_channel_mask();
-
-#if defined(CONFIG_ZIGBEE_CHANNEL_SELECTION_MODE_SINGLE)
-	mask |= (zb_uint32_t)1U << CONFIG_ZIGBEE_CHANNEL;
-#elif defined(CONFIG_ZIGBEE_CHANNEL_SELECTION_MODE_MULTI)
-	mask |= (zb_uint32_t)CONFIG_ZIGBEE_CHANNEL_MASK;
-#endif
+	zb_uint32_t mask = zll_primary_channel_mask() | configured_channel_mask();
 
 	zb_set_channel_mask(mask);
 	zigbee_bdb_set_primary_channel_mask(mask);
+	if (zigbee_tl_saved_secondary_mask != 0U) {
+		zigbee_bdb_set_secondary_channel_mask(zigbee_tl_saved_secondary_mask);
+		zigbee_tl_saved_secondary_mask = 0U;
+	}
 }
 
 #endif /* CONFIG_ZIGBEE_TOUCHLINK_INITIATOR */
@@ -1309,6 +1371,7 @@ extern void bdb_touchlink_target_start(zb_cb_param_t param);
 
 enum zigbee_tl_target_state_e {
 	ZIGBEE_TL_TARGET_STATE_IDLE,
+	ZIGBEE_TL_TARGET_STATE_PENDING,
 	ZIGBEE_TL_TARGET_STATE_STARTED,
 	ZIGBEE_TL_TARGET_STATE_ON_NETWORK,
 };
@@ -1324,6 +1387,19 @@ static void zigbee_touchlink_target_request_network_steering(void)
 	if (bdb_start_commissioning_tracked(ZB_BDB_NETWORK_STEERING) != ZB_TRUE) {
 		LOG_WRN("Network steering: commissioning start rejected");
 	}
+}
+
+/* Prevent network steering from overlapping a pending or active Touchlink target window. */
+static bool zigbee_touchlink_target_owns_commissioning(void)
+{
+	return (zigbee_tl_target_state == ZIGBEE_TL_TARGET_STATE_PENDING) ||
+	       (zigbee_tl_target_state == ZIGBEE_TL_TARGET_STATE_STARTED);
+}
+
+static void zigbee_touchlink_target_set_idle(void)
+{
+	zigbee_tl_target_state = ZIGBEE_TL_TARGET_STATE_IDLE;
+	zb_set_channel_mask(configured_channel_mask());
 }
 
 /* Detect that case so it can resume its own
@@ -1377,6 +1453,9 @@ static bool zigbee_touchlink_target_request(void)
 {
 	zb_ret_t zret;
 
+	/* Include ZLL primary channels in the APS mask so ZBOSS picks a valid target channel. */
+	zb_set_channel_mask(configured_channel_mask() | zll_primary_channel_mask());
+
 	zb_zdo_touchlink_set_rssi_threshold((zb_int8_t)-64);
 	zb_set_bdb_commissioning_mode(ZB_BDB_TOUCHLINK_TARGET);
 
@@ -1394,7 +1473,11 @@ static bool zigbee_touchlink_target_request(void)
 static void zigbee_touchlink_target_delayed_start(zb_cb_param_t unused)
 {
 	ZVUNUSED(unused);
-	(void)zigbee_touchlink_target_request();
+
+	if (!zigbee_touchlink_target_request()) {
+		zigbee_touchlink_target_set_idle();
+		zigbee_touchlink_target_request_network_steering();
+	}
 }
 
 void zigbee_touchlink_target_signal_handler(zb_cb_param_t param)
@@ -1410,7 +1493,11 @@ void zigbee_touchlink_target_signal_handler(zb_cb_param_t param)
 		}
 	}
 
-	if (sig == ZB_BDB_SIGNAL_STEERING && status != RET_OK && !ZB_JOINED() &&
+	/* On a node that is not on a network, a failed steering attempt is
+	 * reported as ZB_BDB_SIGNAL_DEVICE_FIRST_START.
+	 */
+	if ((sig == ZB_BDB_SIGNAL_STEERING || sig == ZB_BDB_SIGNAL_DEVICE_FIRST_START) &&
+	    status != RET_OK && !ZB_JOINED() &&
 	    zigbee_tl_target_state == ZIGBEE_TL_TARGET_STATE_IDLE) {
 		zb_ret_t zr;
 
@@ -1425,6 +1512,8 @@ void zigbee_touchlink_target_signal_handler(zb_cb_param_t param)
 						    ZIGBEE_TL_STEERING_TO_TARGET_DELAY_BI);
 			if (zr != RET_OK) {
 				LOG_WRN("Touchlink: schedule delayed start failed (%d)", zr);
+			} else {
+				zigbee_tl_target_state = ZIGBEE_TL_TARGET_STATE_PENDING;
 			}
 		}
 	}
@@ -1435,7 +1524,7 @@ void zigbee_touchlink_target_signal_handler(zb_cb_param_t param)
 		if (status == RET_OK) {
 			zigbee_tl_target_state = ZIGBEE_TL_TARGET_STATE_STARTED;
 		} else {
-			zigbee_tl_target_state = ZIGBEE_TL_TARGET_STATE_IDLE;
+			zigbee_touchlink_target_set_idle();
 			zigbee_touchlink_target_request_network_steering();
 		}
 		break;
@@ -1474,16 +1563,16 @@ void zigbee_touchlink_target_signal_handler(zb_cb_param_t param)
 
 	case ZB_BDB_SIGNAL_TOUCHLINK_TARGET_FINISHED:
 		LOG_INF("Touchlink target window finished (status %d)", status);
+		zigbee_touchlink_target_set_idle();
+
 		if (status == RET_OK) {
 			if (zigbee_tl_target_state == ZIGBEE_TL_TARGET_STATE_ON_NETWORK) {
 				LOG_INF("Touchlink: on network after target window");
 			} else {
 				LOG_INF("Touchlink: no pairing; idle (steering retries continue)");
-				zigbee_tl_target_state = ZIGBEE_TL_TARGET_STATE_IDLE;
 			}
 		} else {
 			LOG_WRN("Touchlink target finished with error");
-			zigbee_tl_target_state = ZIGBEE_TL_TARGET_STATE_IDLE;
 			zigbee_touchlink_target_request_network_steering();
 		}
 		break;

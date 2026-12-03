@@ -798,14 +798,18 @@ void zboss_signal_handler(zb_cb_param_t param)
 #if defined(CONFIG_ZIGBEE_TOUCHLINK_INITIATOR)
 	case ZB_BDB_SIGNAL_STEERING_CANCELLED:
 		if (touchlink_start_pending) {
-			touchlink_start_pending = false;
-			ZB_SCHEDULE_APP_CALLBACK(light_switch_touchlink_begin, 0);
+			if (status != RET_OK) {
+				touchlink_start_pending = false;
+				LOG_WRN("Could not cancel active commissioning for Touchlink (status: %d)",
+					status);
+			}
 			break;
 		}
 		ZB_ERROR_CHECK(zigbee_default_signal_handler(param));
 		break;
 
 	case ZB_BDB_SIGNAL_TOUCHLINK:
+		touchlink_start_pending = false;
 		ZB_ERROR_CHECK(zigbee_default_signal_handler(param));
 		if (status == RET_OK) {
 			LOG_INF("Touchlink done: start finding bulb");
@@ -819,6 +823,13 @@ void zboss_signal_handler(zb_cb_param_t param)
 	/* fall-through */
 	case ZB_BDB_SIGNAL_STEERING:
 		ZB_ERROR_CHECK(zigbee_default_signal_handler(param));
+#if defined(CONFIG_ZIGBEE_TOUCHLINK_INITIATOR)
+		if (touchlink_start_pending && (status == RET_INTERRUPTED)) {
+			touchlink_start_pending = false;
+			ZB_SCHEDULE_APP_CALLBACK(light_switch_touchlink_begin, 0);
+			break;
+		}
+#endif
 		if ((status == RET_OK) && ZB_JOINED()) {
 			light_switch_schedule_bulb_find();
 		}
