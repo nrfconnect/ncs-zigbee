@@ -22,6 +22,9 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
 
   set(app_only_snippets
     zigbee_demo_commissioning
+    zboss_traces_uart
+    zboss_traces_usb
+    zboss_traces_usb_composite
   )
 
   # <app_snippet> <mcuboot_snippet> pairs.

@@ -340,6 +340,8 @@ To customize them, use the following Kconfig options:
      ``CONFIG_ZBOSS_TRAF_DUMP`` and other ZBOSS binary trace features are intended for development, testing, and evaluation purposes only and are not intended for use in production end products.
      See also :ref:`ug_zigbee_configuring_zboss_traces`.
 
+To collect binary stack logs for Nordic support without hand-editing Kconfig and Devicetree, use one of the snippets described in :ref:`ug_zigbee_configuring_zboss_traces_snippets`.
+
 The stack logs are provided in a binary format.
 You can configure how they are printed with the following Kconfig options:
 

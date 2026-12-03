@@ -188,6 +188,32 @@ path_triggers:
   # ---------------------------------------------------------------------------
   # Snippet path triggers
   # ---------------------------------------------------------------------------
+  snippet-zboss-traces:
+    paths:
+      - snippets/zboss_traces_uart/**
+      - snippets/zboss_traces_usb/**
+      - snippets/zboss_traces_usb_composite/**
+    samples:
+      - scenario: template
+        variants:
+          - zboss_traces_uart
+        platform:
+          - nrf52840dk/nrf52840
+          - nrf5340dk/nrf5340/cpuapp
+          - nrf54lm20dk/nrf54lm20a/cpuapp
+      - scenario: template
+        variants:
+          - zboss_traces_usb
+        platform:
+          - nrf52840dk/nrf52840
+          - nrf54lm20dk/nrf54lm20a/cpuapp
+      - scenario: shell
+        variants:
+          - usb.zboss_traces_usb_composite
+        platform:
+          - nrf52840dk/nrf52840
+          - nrf5340dk/nrf5340/cpuapp
+
   snippet-fota-ext-flash:
     paths:
       - snippets/zigbee_fota/**
