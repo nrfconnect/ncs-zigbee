@@ -1109,6 +1109,26 @@ static void bdb_rejoin_next_step(zb_cb_param_t cb_param)
 }
 
 #ifdef ZB_BDB_TOUCHLINK
+#if defined ZB_ROUTER_ROLE
+/* Clear factory-new router state set by bdb_touchlink_target_start() when no initiator joined. */
+static void bdb_touchlink_target_restore_factory_new(void)
+{
+  if (!(ZB_NIB_SECURITY_LEVEL() && ZB_IS_DEVICE_ZR())
+      || !ZB_ZLL_IS_FACTORY_NEW()
+      || zb_zdo_joined())
+  {
+    return;
+  }
+
+  TRACE_MSG(TRACE_ZDO1, "Touchlink Target not commissioned, restore factory new state", (FMT__0));
+  ZG->aps.authenticated = ZB_FALSE;
+#ifdef ZB_DISTRIBUTED_SECURITY_ON
+  zb_bdb_disable_distributed_network_formation();
+  zb_sync_distributed();
+#endif
+}
+#endif /* ZB_ROUTER_ROLE */
+
 static void bdb_touchlink_target_timeout(zb_cb_param_t param)
 {
   TRACE_MSG(TRACE_ZDO1, "bdb_touchlink_target_timeout: finish Touchlink Target", (FMT__0));
@@ -1118,6 +1138,9 @@ static void bdb_touchlink_target_timeout(zb_cb_param_t param)
   /* Reset this callback. It will be set back to touchlink in case of new touchlink target start
    but it should work in default case for any other bdb mode. */
   ZDO_CTX().continue_start_after_nwk_cb = NULL;
+#if defined ZB_ROUTER_ROLE
+  bdb_touchlink_target_restore_factory_new();
+#endif
   bdb_commissioning_signal(BDB_COMM_SIGNAL_TOUCHLINK_FINISH, param);
 }
 #endif
@@ -1262,6 +1285,9 @@ static void bdb_touchlink_machine(zb_cb_param_t param)
         else
         {
           TRACE_MSG(TRACE_ZDO1, "Touchlink target start failed", (FMT__0));
+#if defined ZB_ROUTER_ROLE
+          bdb_touchlink_target_restore_factory_new();
+#endif
           ZB_BDB().bdb_commissioning_status = ZB_BDB_STATUS_TARGET_FAILURE;
           bdb_commissioning_signal(BDB_COMM_SIGNAL_TOUCHLINK_FINISH, param);
         }
