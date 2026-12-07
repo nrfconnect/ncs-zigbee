@@ -24,15 +24,15 @@ In combination with the |NCS|, the |addon| allows for development of low-power c
    quick-start
    architectures
    commissioning
-   memory
    configuring
    configuring/index
-   migration
    zboss/index
    samples/index
    lib/index
    tools
+   memory
    software-maturity
    compatibility_matrix
    release-notes
    known_issues
+   migration
