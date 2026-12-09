@@ -36,6 +36,16 @@ List of known issues
 
 .. rst-class:: v2-0-0
 
+KRKNWK-22862: Touchlink commissioning and factory-new steering failures on ZBOSS 5
+  On ZBOSS 5, failed ``ZB_BDB_SIGNAL_DEVICE_FIRST_START`` handling prevents factory-new routers and end devices from retrying steering or opening a Touchlink target window, and restarts rejoin even on ``RET_INTERRUPTED``.
+  In addition, single-channel mode keeps the default BDB secondary channel mask, and pressing the Touchlink button in the :ref:`zigbee_light_switch_sample` while Touchlink is running can loop or restart rejoin.
+  Starting a Touchlink target window without any Zigbee Light Link (ZLL) primary channel (11, 15, 20, or 25) in the APS channel mask (for example, in single-channel mode when another channel is configured) can also select an invalid radio channel, triggering an IEEE 802.15.4 radio assertion and resetting the device.
+
+  **Workaround:** For the Touchlink target channel assertion, include the ZLL primary channels in the APS channel mask with :c:func:`zb_set_channel_mask` before starting the Touchlink target window, and restore the configured mask when the window finishes.
+  Applications that use :c:func:`zigbee_touchlink_target_signal_handler` in the Zigbee application utilities apply this workaround automatically.
+
+.. rst-class:: v2-0-0
+
 KRKNWK-22663: NCP connectivity firmware is not supported
   The :ref:`NCP sample <zigbee_ncp_sample>` cannot be built in the current |addon| release because the precompiled NCP development libraries (``libncp-dev*.a``) are not shipped.
   Attempting to build the sample fails at CMake configuration with an explicit error.
