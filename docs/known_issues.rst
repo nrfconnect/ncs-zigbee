@@ -43,6 +43,22 @@ KRKNWK-22663: NCP connectivity firmware is not supported
 
   Restoring NCP connectivity firmware and the host package is planned for a future add-on release (without a confirmed timeline).
 
+.. rst-class:: v1-4-1 v1-4-0 v1-3-0 v1-2-1 v1-2-0 v1-1-0 v1-0-0
+
+KRKNWK-22975: Device resets on join deny when a BDB secondary channel set is configured
+  A factory-new router or end device that sets both a primary and a secondary BDB channel set (for example with ``zb_set_bdb_primary_channel_set()`` and ``zb_set_bdb_secondary_channel_set()``) can reset with a ZBOSS fatal error when the coordinator denies MAC association (Association Response status 0x02, PAN Access Denied).
+  The same coordinator behavior does not cause a reset if only the primary channel set is configured and the secondary set is left unset.
+
+  **Workaround:** In :file:`lib/zboss/src/commissioning/bdb/zdo_commissioning_bdb.c`, at the start of :c:func:`bdb_network_steering_start_scan`, reuse the buffer before getting the network discovery request parameters.
+  Replace the line that declares ``req`` and calls ``ZB_BUF_GET_PARAM`` in one step with:
+
+  .. code-block:: c
+
+     zb_nlme_network_discovery_request_t *req;
+
+     zb_buf_reuse(param);
+     req = ZB_BUF_GET_PARAM(param, zb_nlme_network_discovery_request_t);
+
 .. rst-class:: v2-0-0 v1-4-0
 
 KRKNWK-22891: Green Power proxy crashes when sending a GPDF to a bidirectional Green Power Device
