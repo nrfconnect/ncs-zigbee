@@ -173,6 +173,7 @@ void zb_trans_get_rssi(zb_uint8_t *rssi_value_p)
 zb_ret_t zb_trans_set_channel(zb_uint8_t channel_number)
 {
 	LOG_DBG("%s: %d", __func__, channel_number);
+	nrf5_data.channel = channel_number;
 	nrf_802154_channel_set(channel_number);
 	return RET_OK;
 }
@@ -267,6 +268,12 @@ zb_bool_t zb_trans_transmit(zb_uint8_t wait_type, zb_time_t tx_at,
 
 #ifdef ZB_ENABLE_ZGP_DIRECT
 	case ZB_MAC_TX_WAIT_ZGP:
+	{
+		zb_uint8_t gp_channel = nrf5_data.channel;
+
+		if (gp_channel < 11U || gp_channel > 26U) {
+			gp_channel = current_channel;
+		}
 		if (!(caps & NRF_802154_CAPABILITY_DELAYED_TX)) {
 			LOG_ERR("NRF_802154_CAPABILITY_DELAYED_TX not supported");
 			nrf5_data.state = ZB_RADIO_STATE_RECEIVE;
@@ -278,10 +285,11 @@ zb_bool_t zb_trans_transmit(zb_uint8_t wait_type, zb_time_t tx_at,
 				.dynamic_data_is_set = false,
 			},
 			.cca = false,
-			.channel = current_channel,
+			.channel = gp_channel,
 		};
 		result = nrf_802154_transmit_raw_at(tx_buf, tx_at, &at_metadata);
 		break;
+	}
 #endif
 
 	case ZB_MAC_TX_WAIT_NONE:
@@ -403,11 +411,9 @@ static void zigbee_nrf_802154_transmitted_raw(uint8_t *p_frame,
 	nrf5_data.state = ZB_RADIO_STATE_RECEIVE;
 
 #if defined(CONFIG_NRF_802154_SER_HOST)
-	if (ack != NULL) {
-		tx_done_pending_ack = ack;
-		k_work_submit(&tx_done_ack_work);
-		return;
-	}
+	tx_done_pending_ack = ack;
+	k_work_submit(&tx_done_ack_work);
+	return;
 #endif
 	zb_macll_transmitted_raw(ack);
 	zigbee_event_notify(ZIGBEE_EVENT_TX_DONE);
@@ -433,6 +439,8 @@ static void zigbee_nrf_802154_transmit_failed(uint8_t *p_frame, nrf_802154_tx_er
 		zb_macll_transmit_failed(ZB_TRANS_NO_ACK);
 		break;
 	default:
+		LOG_ERR("Unhandled TX error: %d", error);
+		zb_macll_transmit_failed(ZB_TRANS_CHANNEL_BUSY_ERROR);
 		break;
 	}
 
