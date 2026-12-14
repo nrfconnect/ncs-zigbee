@@ -83,6 +83,20 @@ KRKNWK-22891: Green Power proxy crashes when sending a GPDF to a bidirectional G
   The change is in the add-on sources only, so you do not need to update the precompiled ZBOSS libraries.
   Rebuild your application to apply it.
 
+.. rst-class:: v2-0-0 v1-4-1 v1-4-0
+
+KRKNWK-22972: Green Power proxy stops responding on the nRF5340 SoC after originating a GPDF
+  On the nRF5340 SoC, if you enable Zigbee Green Power (``CONFIG_ZIGBEE_GP_PB``) on a router or coordinator, the device can stop participating in the Zigbee network.
+  This happens the first time the device must transmit a Green Power Data Frame (GPDF) itself while using the serialized 802.15.4 driver on the application core (with the radio on the network core).
+  The device transmits GPDFs when it acts as a TempMaster, for example, when it answers a GPD Channel Request with a Channel Configuration maintenance frame.
+  Only the first transmission in the GPDF burst might reach the air.
+  The follow-up retransmissions are issued from the transmit-complete callback while the Spinel IPC path to the network core is still busy.
+  As a result, the serialization layer times out and the application core faults, so the device no longer acknowledges or relays Zigbee traffic.
+
+  **Affected platforms:** Application core of the nRF5340 SoC with serialized 802.15.4 (``CONFIG_NRF_802154_SER_HOST``).
+
+  **Workaround:** Cherry-pick and apply commit with the fix from ``main`` (commit hash: ``97ccec75440095eb1f3372aebb72e9735c7a6076``).
+
 .. rst-class:: v1-4-0 v1-3-0 v1-2-1 v1-2-0 v1-1-0 v1-0-0
 
 NCSIDB-1980: NCP UART link stops responding to the host after a long ZBOSS stall
