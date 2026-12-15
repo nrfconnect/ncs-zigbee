@@ -38,11 +38,6 @@
   font-weight: 500;
 }
 
-.memory-req-table .memory-req-group-main,
-.memory-req-table .memory-req-group-zboss {
-  text-align: center;
-}
-
 .memory-req-table td.memory-req-sample {
   min-width: 14rem;
 }

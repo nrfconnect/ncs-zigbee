@@ -55,7 +55,6 @@ extensions = [
     'page_filter',
     'memory_data',
     'memory_viz',
-    'stack_viz',
 ]
 
 intersphinx_mapping = {

@@ -40,36 +40,12 @@ EXTERNAL_NVM_COLUMN_ORDER = ("slot1_ext", "slot3_ext")
 RAM_SUBHEAD = "used / free"
 EMPTY_CELL = "--"
 
-STACK_MAIN_SUBHEADS = ("stack usage", "stack size")
-STACK_ZBOSS_SUBHEADS = ("stack usage", "stack size")
-
 PADDING_LABEL = "Unused"
 
 
 def applicable_samples(data: dict[str, Any]) -> list[dict[str, Any]]:
     samples = data.get("samples") or []
     return [sample for sample in samples if not sample.get("not_applicable")]
-
-
-def stack_samples(data: dict[str, Any]) -> list[dict[str, Any]]:
-    samples = data.get("samples") or []
-    return [sample for sample in samples if sample.get("stack")]
-
-
-def stack_thread_sizes(samples: list[dict[str, Any]]) -> tuple[int, int]:
-    main_sizes = [int(sample["stack"]["main"]["size_b"]) for sample in samples]
-    zboss_sizes = [int(sample["stack"]["zboss"]["size_b"]) for sample in samples]
-    return max(main_sizes), max(zboss_sizes)
-
-
-def sample_stack_table_cells(sample: dict[str, Any]) -> list[str]:
-    stack = sample["stack"]
-    return [
-        str(int(stack["main"]["used_b"])),
-        str(int(stack["main"]["size_b"])),
-        str(int(stack["zboss"]["used_b"])),
-        str(int(stack["zboss"]["size_b"])),
-    ]
 
 
 def load_board_data(board: str) -> dict[str, Any]:
@@ -520,86 +496,6 @@ def build_memory_table_nodes(directive: SphinxDirective, data: dict[str, Any]) -
     return table
 
 
-def build_stack_table_nodes(directive: SphinxDirective, data: dict[str, Any]) -> nodes.table:
-    samples = stack_samples(data)
-    if not samples:
-        raise ValueError(
-            f"No stack measurements in docs/data/memory for board {data.get('board', {}).get('name')}"
-        )
-
-    table = nodes.table()
-    table["classes"] = ["memory-req-table", "stack-req-table"]
-
-    tgroup = nodes.tgroup(cols=5)
-    table += tgroup
-    tgroup.extend([nodes.colspec(colwidth=28)] + [nodes.colspec(colwidth=10)] * 4)
-
-    thead = nodes.thead()
-    tgroup += thead
-
-    group_row = nodes.row()
-    thead += group_row
-
-    sample_group = nodes.entry()
-    sample_group["morerows"] = 1
-    sample_group += nodes.Text("Sample")
-    group_row += sample_group
-
-    main_group = nodes.entry()
-    main_group["morecols"] = 1
-    main_group["classes"] = ["memory-req-group-main"]
-    main_group += nodes.Text("main thread")
-    group_row += main_group
-
-    zboss_group = nodes.entry()
-    zboss_group["morecols"] = 1
-    zboss_group["classes"] = ["memory-req-group-zboss"]
-    zboss_group += nodes.Text("zboss thread")
-    group_row += zboss_group
-
-    sub_row = nodes.row()
-    thead += sub_row
-
-    for label in STACK_MAIN_SUBHEADS + STACK_ZBOSS_SUBHEADS:
-        entry = nodes.entry()
-        entry["classes"] = ["memory-req-subhead"]
-        entry += nodes.Text(label)
-        sub_row += entry
-
-    tbody = nodes.tbody()
-    tgroup += tbody
-
-    for sample in samples:
-        row = nodes.row()
-        tbody += row
-
-        sample_entry = nodes.entry()
-        sample_entry["classes"] = ["memory-req-sample"]
-        _append_rst_cell(directive.state, sample_entry, sample["label"])
-        row += sample_entry
-
-        for value in sample_stack_table_cells(sample):
-            _append_text_cell(row, value)
-
-    return table
-
-
-class StackTable(SphinxDirective):
-    """Render stack usage table from docs/data/memory/."""
-
-    required_arguments = 0
-    optional_arguments = 0
-    final_argument_whitespace = True
-    has_content = False
-    option_spec = {
-        "board": directives.unchanged_required,
-    }
-
-    def run(self) -> list[nodes.Node]:
-        data = load_board_data(self.options["board"])
-        return [build_stack_table_nodes(self, data)]
-
-
 class MemoryTable(SphinxDirective):
     """Render memory requirements table from docs/data/memory/."""
 
@@ -625,7 +521,6 @@ def add_memory_table_resources(app: Sphinx) -> None:
 
 def setup(app: Sphinx) -> dict[str, Any]:
     app.add_directive("memory-table", MemoryTable)
-    app.add_directive("stack-table", StackTable)
     app.connect("builder-inited", add_memory_table_resources)
     return {
         "version": __version__,
