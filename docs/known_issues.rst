@@ -107,11 +107,13 @@ KRKNWK-22972: Green Power proxy stops responding on the nRF5340 SoC after origin
 
   **Workaround:** Cherry-pick and apply commit with the fix from ``main`` (commit hash: ``97ccec75440095eb1f3372aebb72e9735c7a6076``).
 
-.. rst-class:: v1-4-0 v1-3-0 v1-2-1 v1-2-0 v1-1-0 v1-0-0
+.. rst-class:: v1-4-1 v1-4-0 v1-3-0 v1-2-1 v1-2-0 v1-1-0 v1-0-0
 
 NCSIDB-1980: NCP UART link stops responding to the host after a long ZBOSS stall
   The :ref:`NCP <zigbee_ncp_sample>` link can enter a permanent TX error state if the ZBOSS thread is blocked for more than 700 ms (the link-layer send timeout) during a transmission to the host.
   A typical cause of such a stall is NVRAM page migration.
+  The issue is more likely on nRF52 Series devices, where erasing flash pages during the migration takes the longest.
+  The fix included in the |addon| v1.4.1 only ignores late UART send-complete events, so the link can still enter the TX error state after a send timeout.
 
   **Workaround:** Use one of the following options:
 
