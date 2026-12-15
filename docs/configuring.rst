@@ -294,6 +294,8 @@ Complete the following steps:
    * Build the Coordinator with the ``zigbee_demo_commissioning`` snippet.
    * If the dongle runs the :ref:`Zigbee shell <zigbee_shell_sample>` sample, set its install code or passcode with the ``bdb ic set`` command.
 
+.. _zigbee_ug_zboss_thread:
+
 ZBOSS stack start options
 =========================
 
@@ -307,6 +309,8 @@ The dedicated thread can be configured using the following Kconfig options:
 
 * ``CONFIG_ZBOSS_DEFAULT_THREAD_PRIORITY`` - Defines thread priority; set to ``3`` by default.
 * ``CONFIG_ZBOSS_DEFAULT_THREAD_STACK_SIZE`` - Defines the size of the thread stack; set to ``3328`` by default.
+
+For measuring and tuning these stacks in your application, see :ref:`zigbee_memory_optimization`.
 
 .. _zigbee_ug_logging:
 

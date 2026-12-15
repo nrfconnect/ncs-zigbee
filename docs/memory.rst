@@ -11,6 +11,8 @@ This page provides information about the amount of flash memory and RAM that is 
 Use it to check if your application has enough space for a given configuration.
 Values are provided for :ref:`ZBOSS libraries <zigbee_zboss>`.
 
+To measure thread stack usage and adjust stack Kconfig options for your product, see :ref:`zigbee_memory_optimization`.
+
 Samples were built using the available :ref:`zigbee_zboss`.
 Unless stated otherwise, the default :file:`prj.conf` was used.
 
@@ -281,3 +283,9 @@ Other NVM columns list the reserved partition size for that region.
 
             .. memory-table::
                :board: nrf54lm20_dongle
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Guides
+
+   Optimizing stack usage <memory_optimization>

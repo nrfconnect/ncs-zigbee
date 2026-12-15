@@ -9,6 +9,7 @@ The following release is :ref:`supported <nrf:software_maturity>`.
 
   * The ``zboss_traces_uart``, ``zboss_traces_usb``, and ``zboss_traces_usb_composite`` snippets for collecting binary ZBOSS traces over UART or USB when debugging support cases.
     See :ref:`ug_zigbee_configuring_zboss_traces_snippets`.
+  * The :ref:`zigbee_memory_optimization` guide and the ``thread_stack_analyzer`` and ``thread_stack_shell`` snippets for measuring thread stack usage during development.
 
 * Fixed:
   * Green Power proxy on the nRF5340 SoC no longer goes silent on the network when the device originates a GPDF (for example, as TempMaster after a GPD Channel Request).
