@@ -6,8 +6,7 @@
   margin-right: 0;
 }
 
-.sphinx-tabs-panel .memory-viz-board-outer,
-.sphinx-tabs-panel .stack-viz-board-outer {
+.sphinx-tabs-panel .memory-viz-board-outer {
   width: 100%;
 }
 
@@ -94,8 +93,7 @@
   word-break: normal;
 }
 
-.rst-content .memory-viz-board .memory-viz-sample-label,
-.rst-content .stack-viz-board .memory-viz-sample-label {
+.rst-content .memory-viz-board .memory-viz-sample-label {
   max-width: 100%;
 }
 
