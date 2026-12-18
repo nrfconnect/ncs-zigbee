@@ -92,6 +92,7 @@ To keep native R23 behavior, select R23 mode (``CONFIG_ZIGBEE_PRO_CORE_BEHAVIOR_
 Use R23 mode only for evaluation of R23-specific features; it is not suitable for Zigbee 3.0 product certification.
 
 This Kconfig choice is not available when building with ``CONFIG_ZIGBEE_LIBRARY_NCP_DEV`` (NCP development libraries).
+In this case, the NCP host selects the mode with the ``NCP_HL_SET_NWK_CONF_PRESET`` command, as described in :ref:`zigbee_ncp_r22_behavior`.
 
 For the underlying ZBOSS API, see `Runtime switch of R23 ZBOSS into R22 mode`_ in the ZBOSS API documentation.
 

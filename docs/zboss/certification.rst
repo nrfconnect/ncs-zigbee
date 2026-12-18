@@ -54,6 +54,9 @@ R22 behavior mode is therefore the default in the |addon|.
 The add-on applies it automatically through the Zigbee PRO core runtime behavior Kconfig choice (``CONFIG_ZIGBEE_PRO_CORE_BEHAVIOR_R22``).
 See :ref:`zigbee_ug_r22_behavior` for configuration details.
 
+This Kconfig choice does not apply to the :ref:`NCP sample <zigbee_ncp_sample>`.
+For a host and NCP solution, the host must request R22 mode on the NCP, as described in :ref:`zigbee_ncp_r22_behavior`.
+
 When certifying a Zigbee 3.0 product, declare R23.2 as the core version.
 The certification procedure and test set are unchanged.
 Only the application must run in R22 mode.

@@ -252,6 +252,46 @@ For more configuration options, see :ref:`Zigbee stack logs <zigbee_ug_logging_s
 
   .. include:: /includes/sample_fem_support.txt
 
+.. _zigbee_ncp_r22_behavior:
+
+Zigbee PRO core behavior (R22 or R23 mode)
+==========================================
+
+The NCP sample is built with ``CONFIG_ZIGBEE_LIBRARY_NCP_DEV``, so the ``CONFIG_ZIGBEE_PRO_CORE_BEHAVIOR_R22`` and ``CONFIG_ZIGBEE_PRO_CORE_BEHAVIOR_R23`` Kconfig options described in :ref:`zigbee_ug_r22_behavior` are not available.
+The sample does not call :c:func:`zboss_use_r22_behavior` on its own, so the NCP does not switch to R22 mode by itself.
+
+The host selects the mode by sending the ``NCP_HL_SET_NWK_CONF_PRESET`` command to the NCP.
+The NCP does not retain the selected mode across resets, so the host must send the command on every start.
+This is required for Zigbee 3.0 product certification, which needs the core stack to run in R22 mode (see :ref:`zboss_certification_r22_mode`).
+
+The command has a one-byte body that contains the network preset:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Preset
+     - Value
+     - Effect on the NCP
+   * - ``NCP_NWK_CONF_R22_BEHAVIOR``
+     - 1
+     - Applies :c:func:`zboss_use_r22_behavior` on the NCP.
+   * - ``NCP_NWK_CONF_R23_BEHAVIOR``
+     - 2
+     - Applies ``zboss_use_r23_behavior()`` on the NCP.
+
+Only the values 1 and 2 are valid.
+The ``NCP_NWK_CONF_NONE`` value (0) is used by the host only to indicate that no preset was requested, and it must not be sent to the NCP.
+The NCP does not support any other value and asserts on it.
+
+The preset replaces the individual key negotiation, pre-shared key (PSK) secrets, ZDO configuration command encryption, Green Power and joining settings.
+Send it before you change any of these parameters.
+
+If you use the :ref:`ug_zigbee_tools_ncp_host` package, call :c:func:`zboss_use_r22_behavior` or ``zboss_use_r23_behavior()`` in your host application before starting the stack.
+The host library then sends the command to the NCP at startup.
+If you use a host stack that is not based on the package, send the command yourself.
+
+The ``NCP_HL_SET_NWK_CONF_PRESET`` command and the ``NCP_NWK_CONF_*`` values are defined in the :file:`ncp_hl_proto.h` header file, which is located in the :file:`src/ncp/high_level/common` directory of the `ZBOSS NCP Host`_ package.
+
 .. _zigbee_ncp_vendor_specific_commands:
 
 Vendor-specific commands
