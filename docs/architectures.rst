@@ -127,10 +127,8 @@ It also has the following trade-offs:
 
 * The host part of the stack must be built and run for every individual host processor in use.
   Nordic Semiconductor provides the :ref:`ZBOSS NCP Host <ug_zigbee_tools_ncp_host>` package as a reference implementation for development and evaluation on Linux-based host processors.
-* Zigbee Compliant Platform certification is required for each combination of host processor and NCP SoC before you can certify a Zigbee Certified Product that uses this architecture.
-  This requirement applies to the |addon| and to every SoC supported as an NCP connectivity device.
-  The Zigbee Compliant Platform certification IDs (CIDs) listed in the Nordic compatibility matrices cover the single-SoC configuration only.
-  They do not cover the host and NCP architecture.
+* The Zigbee Compliant Platform certification of the NCP SoC applies to the host and NCP architecture in the same way as to a single-SoC design, because the Zigbee stack runs on the NCP connectivity device and not on the host processor.
+  You can use the Zigbee Compliant Platform certification IDs (CIDs) listed in the Nordic compatibility matrices as the building block for a Zigbee Certified Product that uses this architecture.
   If you want to certify a host and NCP solution, contact the `ZBOSS Open Initiative (ZOI)`_.
 
 .. note::
