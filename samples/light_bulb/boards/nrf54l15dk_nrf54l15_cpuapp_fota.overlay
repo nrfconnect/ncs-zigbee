@@ -4,5 +4,5 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
-#include <nrf54l15_cpuapp_partitions.dtsi>
-#include <ext_flash/nrf54l15dk_cpuapp_partitions.dtsi>
+#include <zigbee/nrf54l15_cpuapp_partitions.dtsi>
+#include <zigbee/ext_flash/nrf54l15dk_cpuapp_partitions.dtsi>

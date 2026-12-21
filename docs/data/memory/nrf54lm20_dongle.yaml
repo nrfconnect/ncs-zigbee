@@ -1,5 +1,5 @@
 # Memory requirement data for nRF54LM20 Dongle.
-# Partition sizes are derived from dts/*.dtsi and the board partition layout.
+# Partition sizes are derived from dts/zigbee/*.dtsi and the board partition layout.
 # Sample usage is generated from Twister build logs.
 
 board:
@@ -9,7 +9,7 @@ board:
 legend_threshold_kb: 4
 layouts:
   base:
-    source: dts/nrf54lm20dongle_partitions.dtsi
+    source: dts/zigbee/nrf54lm20dongle_partitions.dtsi
     partitions:
       - id: boot
         label: MCUboot

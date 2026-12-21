@@ -11,6 +11,12 @@ The following release is :ref:`supported <nrf:software_maturity>`.
     See :ref:`ug_zigbee_configuring_zboss_traces_snippets`.
   * The :ref:`zigbee_memory_optimization` guide and the ``thread_stack_analyzer`` and ``thread_stack_shell`` snippets for measuring thread stack usage during development.
 
+* Updated:
+
+  * Moved sample partition layout DTSI files from :file:`dts/` to :file:`dts/zigbee/`.
+    Board overlays must include them with the ``zigbee/`` devicetree prefix (for example ``#include <zigbee/nrf52840_partitions.dtsi>``).
+    See :ref:`migration_partition_dtsi` for the required update steps.
+
 * Fixed:
   * Green Power proxy on the nRF5340 SoC no longer goes silent on the network when the device originates a GPDF (for example, as TempMaster after a GPD Channel Request).
   * Handling of ``ZB_BDB_SIGNAL_DEVICE_FIRST_START`` in the default signal handler so factory-new devices retry steering and Touchlink targets open their window.

@@ -105,6 +105,38 @@ The add-on initializes the Zephyr Settings subsystem before :c:func:`psa_crypto_
    Erased NVRAM or a factory reset before upgrading avoids migration.
    For dataset types and version definitions, see the `ZBOSS 5 NVRAM API`_ documentation.
 
+.. _migration_partition_dtsi:
+
+Partition layout DTSI includes
+------------------------------
+
+The shared partition layout DTSI files for |addon| samples moved from the add-on :file:`dts/` directory to :file:`dts/zigbee/`.
+In-tree samples include them through the devicetree ``zigbee`` include prefix.
+
+If your application or board overlays still use the v1.x style include, the build fails because the devicetree compiler no longer finds the file at the old path.
+
+Before (|addon| v1.x samples and copies):
+
+.. code-block:: dts
+
+   #include <nrf52840_partitions.dtsi>
+
+After:
+
+.. code-block:: dts
+
+   #include <zigbee/nrf52840_partitions.dtsi>
+
+When you upgrade:
+
+#. Search your project for ``#include <*_partitions.dtsi>`` lines that do not use the ``zigbee/`` prefix.
+   Update every match in application board overlays and in MCUboot board overlays under :file:`sysbuild/mcuboot/boards/`.
+#. If you copied a base partition file from the add-on into your own repository, replace it with an include of the add-on file, or copy the content from the matching file under :file:`dts/zigbee/` in the |addon| tree (for example :file:`dts/zigbee/nrf5340_cpuapp_partitions.dtsi`).
+
+.. note::
+   Changing only the include path and file location does not alter flash partition sizes.
+   You do not need to reflash production devices for this migration.
+
 After migration
 ===============
 

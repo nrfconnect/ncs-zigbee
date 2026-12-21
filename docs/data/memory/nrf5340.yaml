@@ -1,5 +1,5 @@
 # Memory requirement data for nRF5340 DK.
-# Partition sizes are derived from dts/*.dtsi.
+# Partition sizes are derived from dts/zigbee/*.dtsi.
 # Sample usage is generated from Twister build logs.
 
 board:
@@ -9,7 +9,7 @@ board:
 legend_threshold_kb: 4
 layouts:
   base:
-    source: dts/nrf5340_cpuapp_partitions.dtsi
+    source: dts/zigbee/nrf5340_cpuapp_partitions.dtsi
     partitions:
       - id: slot0
         label: Application
@@ -33,7 +33,7 @@ layouts:
         offset: 1044480
         legend_only: true
   ext_flash:
-    source: dts/ext_flash/nrf5340dk_cpuapp_partitions.dtsi
+    source: dts/zigbee/ext_flash/nrf5340dk_cpuapp_partitions.dtsi
     extends: base
     partitions:
       - id: boot
@@ -60,7 +60,7 @@ layouts:
           order: 1
           offset: 937984
   mcuboot_usb:
-    source: dts/mcuboot_usb_transport/nrf5340_cpuapp_partitions.dtsi
+    source: dts/zigbee/mcuboot_usb_transport/nrf5340_cpuapp_partitions.dtsi
     extends: base
     partitions:
       - id: boot

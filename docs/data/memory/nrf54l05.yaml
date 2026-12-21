@@ -1,5 +1,5 @@
 # Memory requirement data for nRF54L05 (nRF54L15 DK emulation).
-# Partition sizes are derived from dts/*.dtsi.
+# Partition sizes are derived from dts/zigbee/*.dtsi.
 # Sample usage is generated from Twister build logs.
 
 board:
@@ -9,7 +9,7 @@ board:
 legend_threshold_kb: 4
 layouts:
   base:
-    source: dts/nrf54l05_cpuapp_partitions.dtsi
+    source: dts/zigbee/nrf54l05_cpuapp_partitions.dtsi
     partitions:
       - id: slot0
         label: Application
