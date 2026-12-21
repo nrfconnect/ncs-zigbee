@@ -91,7 +91,7 @@ path_triggers:
 
   light-switch-fota:
     paths:
-      - dts/fota_internal/**
+      - dts/zigbee/fota_internal/**
       - samples/light_switch/prj_fota.conf
     samples:
       - scenario: light_switch

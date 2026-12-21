@@ -51,7 +51,7 @@ The following table lists the available files, which targets they cover, and whe
      - When to use
 
    * - Base
-     - :file:`dts/<soc>_partitions.dtsi`
+     - :file:`dts/zigbee/<soc>_partitions.dtsi`
      - | nRF52833 (SoC)
        | nRF52840 (SoC)
        | nRF52840 Dongle (DK only)
@@ -64,12 +64,12 @@ The following table lists the available files, which targets they cover, and whe
      - Required starting point for any Zigbee application.
 
    * - Board-specific base
-     - :file:`dts/nrf54lm20dongle_partitions.dtsi`
+     - :file:`dts/zigbee/nrf54lm20dongle_partitions.dtsi`
      - nRF54LM20 Dongle (board only)
      - Required for Zigbee applications built for the ``nrf54lm20dongle/nrf54lm20b/cpuapp`` board target.
 
    * - MCUboot (USB transport)
-     - :file:`dts/mcuboot_usb_transport/<soc>_partitions.dtsi`
+     - :file:`dts/zigbee/mcuboot_usb_transport/<soc>_partitions.dtsi`
      - | nRF52833 (SoC)
        | nRF52840 (SoC)
        | nRF5340 application core (SoC)
@@ -78,7 +78,7 @@ The following table lists the available files, which targets they cover, and whe
        Use with sysbuild when the bootloader is updated over USB.
 
    * - External flash (FOTA)
-     - :file:`dts/ext_flash/<board>_partitions.dtsi`
+     - :file:`dts/zigbee/ext_flash/<board>_partitions.dtsi`
      - | nRF52833 DK (DK only)
        | nRF52840 DK (DK only)
        | nRF5340 DK (DK only)
@@ -91,7 +91,7 @@ The following table lists the available files, which targets they cover, and whe
        Used with the ``zigbee_fota`` snippet.
 
    * - Internal RRAM dual-slot (FOTA)
-     - :file:`dts/fota_internal/<board>_partitions.dtsi`
+     - :file:`dts/zigbee/fota_internal/<board>_partitions.dtsi`
      - | nRF54LC10 DK (DK only)
      - MCUboot plus ``slot0_partition`` and ``slot1_partition`` in internal RRAM.
        Selected through the ``zigbee_fota`` snippet on this board (no external flash on the DK).
@@ -103,15 +103,15 @@ See an example for the nRF54LM20 DK with external-flash FOTA in the :file:`board
 
 .. code-block:: dts
 
-   #include <nrf54lm20_cpuapp_partitions.dtsi>
-   #include <ext_flash/nrf54lm20dk_cpuapp_partitions.dtsi>
+   #include <zigbee/nrf54lm20_cpuapp_partitions.dtsi>
+   #include <zigbee/ext_flash/nrf54lm20dk_cpuapp_partitions.dtsi>
 
 On the nRF54LC10 DK:
 
 .. code-block:: dts
 
-   #include <nrf54lc10_cpuapp_partitions.dtsi>
-   #include <fota_internal/nrf54lc10dk_cpuapp_partitions.dtsi>
+   #include <zigbee/nrf54lc10_cpuapp_partitions.dtsi>
+   #include <zigbee/fota_internal/nrf54lc10dk_cpuapp_partitions.dtsi>
 
 RAM and flash memory requirements
 *********************************

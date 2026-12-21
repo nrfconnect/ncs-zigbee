@@ -4,4 +4,4 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
-#include <ext_flash/nrf5340dk_cpunet_partitions.dtsi>
+#include <zigbee/ext_flash/nrf5340dk_cpunet_partitions.dtsi>

@@ -425,7 +425,8 @@ When Partition Manager is disabled (``SB_CONFIG_PARTITION_MANAGER=n``), the Zigb
 * ``zboss_nvram`` — Stores ZBOSS non-volatile settings.
 * ``zboss_product_config`` — Stores ZBOSS production configuration (if production config is enabled).
 
-The add-on provides base partition :file:`.dtsi` files in the :file:`dts/` directory of the |addon| repository (for example, :file:`nrf5340_cpuapp_partitions.dtsi` and :file:`nrf54lm20_cpuapp_partitions.dtsi`).
+The add-on provides base partition :file:`.dtsi` files in the :file:`dts/zigbee/` directory of the |addon| repository (for example, :file:`nrf5340_cpuapp_partitions.dtsi` and :file:`nrf54lm20_cpuapp_partitions.dtsi`).
+Include them with the ``zigbee/`` devicetree prefix (for example, ``#include <zigbee/nrf5340_cpuapp_partitions.dtsi>``).
 Include the appropriate file from a board-specific devicetree overlay (for example, :file:`boards/<board_target>.overlay`) and adjust partition sizes and addresses as needed.
 Samples that use MCUboot also provide matching overlays under :file:`sysbuild/mcuboot/boards/`.
 

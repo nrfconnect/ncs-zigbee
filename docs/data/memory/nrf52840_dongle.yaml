@@ -1,5 +1,5 @@
 # Memory requirement data for nRF52840 Dongle DK.
-# Partition sizes are derived from dts/*.dtsi.
+# Partition sizes are derived from dts/zigbee/*.dtsi.
 # Sample usage is generated from Twister build logs.
 
 board:
@@ -9,7 +9,7 @@ board:
 legend_threshold_kb: 4
 layouts:
   base:
-    source: dts/nrf52840dongle_partitions.dtsi
+    source: dts/zigbee/nrf52840dongle_partitions.dtsi
     partitions:
       - id: mbr
         label: nRF5 MBR

@@ -1,5 +1,5 @@
 # Memory requirement data for nRF52833 DK.
-# Partition sizes are derived from dts/*.dtsi.
+# Partition sizes are derived from dts/zigbee/*.dtsi.
 # Sample usage is generated from Twister build logs.
 
 board:
@@ -9,7 +9,7 @@ board:
 legend_threshold_kb: 4
 layouts:
   base:
-    source: dts/nrf52833_partitions.dtsi
+    source: dts/zigbee/nrf52833_partitions.dtsi
     partitions:
       - id: slot0
         label: Application
@@ -33,7 +33,7 @@ layouts:
         offset: 520192
         legend_only: true
   mcuboot_usb:
-    source: dts/mcuboot_usb_transport/nrf52833_partitions.dtsi
+    source: dts/zigbee/mcuboot_usb_transport/nrf52833_partitions.dtsi
     extends: base
     partitions:
       - id: boot

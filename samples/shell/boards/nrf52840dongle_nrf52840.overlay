@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
-#include <nrf52840dongle_partitions.dtsi>
+#include <zigbee/nrf52840dongle_partitions.dtsi>
 
 / {
 	chosen {

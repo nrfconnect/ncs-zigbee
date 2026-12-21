@@ -1,5 +1,5 @@
 # Memory requirement data for nRF54LM20 DK.
-# Partition sizes are derived from dts/*.dtsi.
+# Partition sizes are derived from dts/zigbee/*.dtsi.
 # Sample usage is generated from Twister build logs.
 
 board:
@@ -9,7 +9,7 @@ board:
 legend_threshold_kb: 4
 layouts:
   base:
-    source: dts/nrf54lm20_cpuapp_partitions.dtsi
+    source: dts/zigbee/nrf54lm20_cpuapp_partitions.dtsi
     partitions:
       - id: slot0
         label: Application
@@ -33,7 +33,7 @@ layouts:
         offset: 2080768
         legend_only: true
   ext_flash:
-    source: dts/ext_flash/nrf54lm20dk_cpuapp_partitions.dtsi
+    source: dts/zigbee/ext_flash/nrf54lm20dk_cpuapp_partitions.dtsi
     extends: base
     partitions:
       - id: boot
@@ -55,7 +55,7 @@ layouts:
           order: 0
           offset: 0
   mcuboot_usb:
-    source: dts/mcuboot_usb_transport/nrf54lm20_cpuapp_partitions.dtsi
+    source: dts/zigbee/mcuboot_usb_transport/nrf54lm20_cpuapp_partitions.dtsi
     extends: base
     partitions:
       - id: boot
